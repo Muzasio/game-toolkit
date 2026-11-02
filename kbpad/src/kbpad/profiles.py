@@ -102,10 +102,6 @@ class Profile:
                 return cid, "alt"
         return None
 
-    def control_for_key(self, key: str) -> str | None:
-        found = self.find_key(key)
-        return found[0] if found else None
-
     def bind(self, control_id: str, key: str, slot: str = "main") -> str | None:
         """Bind key to control (main or alternate slot). A key drives one control only;
         returns the control it was taken from, if any."""

@@ -124,10 +124,6 @@ class VirtualPad:
         with self._lock:
             return set().union(*self._sources.values()) if self._sources else set()
 
-    def snapshot(self) -> dict[tuple[int, int], int]:
-        with self._lock:
-            return dict(self._state)
-
     def _flush(self) -> None:
         pressed = set().union(*self._sources.values()) if self._sources else set()
         new = compute_state(pressed, self._order, self.socd)

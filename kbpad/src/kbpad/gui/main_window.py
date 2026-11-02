@@ -8,7 +8,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QBrush, QColor, QDesktopServices, QFont, QGuiApplication
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout,
-                               QFrame, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
+                               QFrame, QGridLayout, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
                                QLineEdit, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea,
                                QSpinBox, QSplitter, QSystemTrayIcon, QTableWidget, QTableWidgetItem, QTabWidget,
                                QVBoxLayout, QWidget)
@@ -403,7 +403,7 @@ class KeyTestTab(QWidget):
                              f"&nbsp;{pretty(k)}&nbsp;</span>" for k in keys)
             self.held.setText(f"<span style='font-size:20pt; font-weight:700'>{chips}</span>")
         else:
-            self.held.setText(f"<span style='color:gray'>Press and hold keys on this keyboard…</span>")
+            self.held.setText("<span style='color:gray'>Press and hold keys on this keyboard…</span>")
         self.max.setText(str(most))
 
 

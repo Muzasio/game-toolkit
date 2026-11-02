@@ -9,7 +9,7 @@ import os
 import signal
 import sys
 
-from .. import __version__, config, doctor, logsetup, profiles
+from .. import __version__, config, doctor, logsetup
 from ..constants import LOCK_FILE
 from ..engine import Engine
 
