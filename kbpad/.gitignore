@@ -9,3 +9,7 @@ pkg/
 .pytest_cache/
 kbpad-diagnostics-*.zip
 kbpad-probe-report.txt
+
+# Docs stay local; only the README screenshot folder is uploaded
+/docs/*
+!/docs/images/

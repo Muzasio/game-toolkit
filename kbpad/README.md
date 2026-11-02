@@ -15,7 +15,6 @@ It replaces the old routine of two kb2xbox terminals, Ctrl+F1 in each terminal, 
 - Dark, light or system theme. Opening kbpad again brings the running window forward.
 
 Version 0.2.0. Python only (python-evdev + PySide6). Rust is not needed.
-Future features: [docs/06-roadmap.md](docs/06-roadmap.md).
 
 ## Install
 
@@ -65,7 +64,6 @@ Closing the window keeps kbpad in the tray, so the controllers stay alive. Quit 
 | `src/kbpad/data/profiles/` | Built-in layouts |
 | `tests/` | `PYTHONPATH=src python3 -m unittest discover -s tests -t .` |
 | `scripts/kbpad-probe.fish` | Read-only machine report for troubleshooting |
-| `docs/` | All documentation: start at [docs/README.md](docs/README.md) |
 
 ## Your files
 
