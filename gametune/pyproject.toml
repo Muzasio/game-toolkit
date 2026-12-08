@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gametune"
+version = "0.1.0"
+description = "See and change the Linux settings that matter for gaming (GUI)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["PySide6>=6.6"]
+
+[project.scripts]
+gametune = "gametune.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gametune"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
