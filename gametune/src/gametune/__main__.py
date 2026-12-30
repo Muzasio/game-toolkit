@@ -31,7 +31,40 @@ def print_report() -> int:
     return 0
 
 
+def lag(args: list[str]) -> int:
+    """--lag [seconds]: watch the network, then print the report.
+    --lag report [file]: print the last (or given) report. --lag stop: stop a running watch."""
+    from . import lagwatch
+
+    if args[:1] == ["stop"]:
+        print("Stopped." if lagwatch.stop_running() else "No lag watch is running.")
+        return 0
+    if args[:1] == ["report"]:
+        path = args[1] if len(args) > 1 else lagwatch.latest_log()
+        if not path:
+            print("No lag watch yet.")
+            return 1
+        print(lagwatch.report_text(lagwatch.analyze(path)))
+        return 0
+    try:
+        seconds = float(args[0]) if args else None
+    except ValueError:
+        print("Usage: gametune --lag [seconds] | --lag report [file] | --lag stop")
+        return 2
+    print("Lag watch running. Play, then press Ctrl+C (or stop it in the window).")
+    try:
+        path = lagwatch.watch(seconds)
+    except RuntimeError as exc:
+        print(f"Failed: {exc}")
+        return 1
+    print()
+    print(lagwatch.report_text(lagwatch.analyze(path)))
+    return 0
+
+
 def main() -> int:
+    if sys.argv[1:2] == ["--lag"]:
+        return lag(sys.argv[2:])
     if "--check" in sys.argv[1:]:
         return print_checks()
     if sys.argv[1:2] == ["--report"]:

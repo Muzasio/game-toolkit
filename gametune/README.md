@@ -14,6 +14,7 @@ Made for random stutter: the frame time (ms) jumps while the ping stays low.
 - **Launch options as switches**: core lock, gamescope, native Wayland and the stutter recorder are each on/off. Anything else you typed in Steam (like `-novid`) is kept.
 - **NVIDIA shader cache**: size used, the biggest game's share, the active limit (also inside the running game), a 12 GB limit for all apps, and a clear button.
 - **Stutter recorder**: logs every frame with MangoHud and shows a report: average and 1% low FPS, every spike with CPU/GPU load, clocks and swap at that moment, and a likely cause. `gametune --report` prints it in a terminal.
+- **Lag watch (network)**: while you play, pings three steps once a second: your router (home), a public DNS server (your internet line) and the nearest Valve relay (the route CS2 uses). The report says where lag comes from: home (cable, Wi-Fi, router), your internet line (ISP, downloads), the route to Valve, or not the network. Also shows the link type (Ethernet, Wi-Fi, VPN) and network card errors. Valve relays ignore some pings on purpose, so their loss is not counted. The relay list is downloaded from Steam's public API and cached for 7 days. `gametune --lag` runs it in a terminal (`--lag report`, `--lag stop`).
 - **Background apps** that eat RAM while you play (browsers, OBS, Discord…).
 - Optional live refresh (off by default, so it doesn't poll the GPU while you play). `gametune --check` prints the same thing in a terminal.
 

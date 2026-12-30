@@ -220,6 +220,7 @@ def all_checks() -> list[Item]:
     items += [memory(), gamemode()]
     items += display_checks()
     items += cs2_checks()
+    items += network_checks()
     return items
 
 
@@ -464,6 +465,46 @@ def recorder_checks() -> list[Item]:
                  rep.causes[-1] if rep.causes else "",
                  options=["show report", "open folder"], group="CS2",
                  selected="show report")]
+
+
+# --- Network (lag watch) -----------------------------------------------------
+def network_checks() -> list[Item]:
+    from . import lagwatch
+
+    items = []
+    route = lagwatch.default_route()
+    if route is None:
+        items.append(Item("net_link", "Network link", "no default route", BAD,
+                          "Not connected?", group="Network"))
+    else:
+        iface, _gw = route
+        kind = lagwatch.link_kind(iface)
+        hint = {"wifi": "Wi-Fi adds jitter and lost packets. A cable is best for games.",
+                "vpn": "Games go through a VPN: it adds ping. Turn it off while playing."}
+        items.append(Item("net_link", "Network link", f"{kind} ({iface})",
+                          OK if kind == "ethernet" else WARN, hint.get(kind, ""),
+                          group="Network"))
+    pid = lagwatch.running_pid()
+    last = lagwatch.latest_log()
+    if pid is not None:
+        value, status, hint = "running", INFO, "Play a match, then stop it and show the report."
+    elif last:
+        try:
+            rep = lagwatch.analyze(last)
+            value, hint = rep.short(), rep.causes[-1]
+            status = OK if hint.startswith("Network looked steady") else WARN
+        except (OSError, ValueError) as exc:
+            value, status, hint = "unreadable", WARN, str(exc)
+    else:
+        value, status, hint = "none yet", INFO, (
+            "Start it, play a match, stop it: it pings your router and the game server "
+            "each second to show if lag is at home, on the internet line, or not network.")
+    items.append(Item("lagwatch", "Lag watch (network)", value, status, hint,
+                      options=["stop", "show report"] if pid else
+                      ["start", "show report", "open folder"],
+                      group="Network",
+                      selected="stop" if pid else "show report" if last else "start"))
+    return items
 
 
 def _all_cpus() -> str:

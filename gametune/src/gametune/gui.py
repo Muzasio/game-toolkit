@@ -16,13 +16,13 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
 
-from . import checks, display, recorder, shaders, steam
+from . import checks, display, lagwatch, recorder, shaders, steam
 
 HELPER = "/usr/local/libexec/gametune-helper"
 COLORS = {checks.OK: "#3fb950", checks.WARN: "#d29922",
           checks.BAD: "#f85149", checks.INFO: "#8b949e"}
 REFRESH_MS = 3000
-GROUPS = ("System", "Display", "CS2")
+GROUPS = ("System", "Display", "CS2", "Network")
 ROOT_KEYS = ("x3d_mode", "governor")
 
 
@@ -269,6 +269,8 @@ class MainWindow(QMainWindow):
                       f"shader cache = {value}. Log out and back in to use it")
         elif key == "shader_clear":
             self.clear_shaders()
+        elif key == "lagwatch":
+            self.lag_action(value)
         elif key == "recording":
             if value == "open folder":
                 QDesktopServices.openUrl(QUrl.fromLocalFile(recorder.log_dir()))
@@ -298,6 +300,32 @@ class MainWindow(QMainWindow):
         self._now(lambda: f" ({shaders.human(shaders.clear_nvidia_cache())} freed)",
                   "shader cache cleared")
 
+    def lag_action(self, value: str) -> None:
+        if value == "start":
+            if lagwatch.running_pid() is not None:
+                self._msg("Lag watch is already running.")
+            elif QProcess.startDetached(sys.executable, ["-m", "gametune", "--lag"])[0]:
+                self._msg("Lag watch started. Play a match, then choose 'stop'.")
+            else:
+                self._msg("Failed: could not start the lag watch.", 0)
+            QTimer.singleShot(1000, self._after_change)
+        elif value == "stop":
+            self._msg("Lag watch stopped." if lagwatch.stop_running() else "Not running.")
+            QTimer.singleShot(1500, self._after_change)
+        elif value == "open folder":
+            QDesktopServices.openUrl(QUrl.fromLocalFile(lagwatch.log_dir()))
+        else:
+            path = lagwatch.latest_log()
+            if not path:
+                self._msg("No lag watch yet.")
+                return
+            try:
+                text = lagwatch.report_text(lagwatch.analyze(path))
+            except (OSError, ValueError) as exc:
+                self._msg(f"Failed: {exc}", 0)
+                return
+            self.text_dialog("Lag report (network)", text)
+
     def show_report(self) -> None:
         path = recorder.latest_log()
         if not path:
@@ -308,8 +336,11 @@ class MainWindow(QMainWindow):
         except (OSError, ValueError) as exc:
             self._msg(f"Failed: {exc}", 0)
             return
+        self.text_dialog("Stutter report", text)
+
+    def text_dialog(self, title: str, text: str) -> None:
         dlg = QDialog(self)
-        dlg.setWindowTitle("Stutter report")
+        dlg.setWindowTitle(title)
         dlg.resize(760, 520)
         lay = QVBoxLayout(dlg)
         box = QPlainTextEdit(text)
